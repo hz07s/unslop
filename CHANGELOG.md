@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.1.1 (2026-11-30)
+- Python mínimo: 3.10 (los runners actuales de GitHub ya no ofrecen 3.9).
+- CI y releases automáticas activas con GitHub Actions.
+
 ## 1.1.0 (2026-11-30)
 - **Analizador**:
   - Zonas calientes: lista los párrafos con más señales, como el resaltado por segmentos de Turnitin.
