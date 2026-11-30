@@ -33,7 +33,7 @@ Luego copia la carpeta `unslop/unslop` a tus skills:
 
 (o haz un enlace para que `git pull` la actualice: `New-Item -ItemType Junction -Path $HOME\.claude\skills\unslop -Target (Resolve-Path unslop\unslop)` en Windows, `ln -s "$PWD/unslop/unslop" ~/.claude/skills/unslop` en macOS/Linux).
 
-El analizador necesita Python 3.9 o superior, sin librerías extra.
+El analizador necesita Python 3.10 o superior, sin librerías extra.
 
 ## Uso
 ```

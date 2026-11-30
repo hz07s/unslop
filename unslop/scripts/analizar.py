@@ -2,7 +2,7 @@
 """
 analizar.py - Diagnóstico de patrones típicos de texto generado por IA.
 
-Solo usa la biblioteca estándar de Python (3.9+). No envía nada a internet.
+Solo usa la biblioteca estándar de Python (3.10+). No envía nada a internet.
 
 Uso:
     python analizar.py texto.txt                 # informe legible
