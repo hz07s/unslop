@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.2.0 (2026-11-30)
+- **Modo `entrevista`**: en vez de reescribir el texto de la IA, te hace preguntas y arma el texto con tus propias respuestas. Es el camino más fiable ante Turnitin y el más fácil de defender.
+- **Modo `registrar`**: traes lo que resaltó un detector, la skill reescribe esos tramos y guarda las construcciones en `~/.claude/unslop/patrones-propios.json`, que el analizador vigila en adelante.
+- **Analizador por segmentos de ~250 palabras**, como puntúa Turnitin, con un veredicto final de lo que falta (índice, hallazgos graves, segmentos calientes, ritmo y marcadores sin rellenar).
+- Verificación con lector escéptico y hasta 3 rondas de corrección por segmento.
+- Guía de validación con detectores gratuitos (`references/validacion.md`).
+- Nuevo texto de prueba `pruebas/mixto-es.txt` y 4 pruebas más (15 en total).
+
 ## 1.1.1 (2026-11-30)
 - Python mínimo: 3.10 (los runners actuales de GitHub ya no ofrecen 3.9).
 - CI y releases automáticas activas con GitHub Actions.

@@ -96,6 +96,36 @@ class TestAnalisis(unittest.TestCase):
         r = analizar.analizar("La Importancia De La Inteligencia Artificial\n\nTexto normal del ensayo.", "es")
         self.assertEqual(r["metricas"]["titulos_mayuscula_cada_palabra"], 1)
 
+    def test_segmentos_detectan_tramo_de_ia(self):
+        r = analizar.completo(leer("mixto-es.txt"))
+        segs = r["segmentos"]
+        self.assertGreaterEqual(len(segs), 2)
+        self.assertLess(segs[0]["indice"], 25)          # la mitad humana queda limpia
+        self.assertGreaterEqual(segs[-1]["indice"], 50)  # la mitad de IA queda caliente
+        self.assertFalse(r["veredicto"]["listo"])
+
+    def test_veredicto_texto_humano(self):
+        r = analizar.completo(leer("humano-es.txt"))
+        self.assertTrue(r["veredicto"]["listo"], r["veredicto"]["pendientes"])
+
+    def test_marcadores_pendientes(self):
+        r = analizar.completo(leer("humano-es.txt") + "\n\n[COMPLETAR: un ejemplo propio]")
+        self.assertTrue(any("marcadores" in p for p in r["veredicto"]["pendientes"]))
+
+    def test_patrones_propios(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            carpeta = Path(tmp) / ".claude" / "unslop"
+            carpeta.mkdir(parents=True)
+            (carpeta / "patrones-propios.json").write_text(json.dumps(
+                {"es": [{"cat": "propio", "re": "\\bfrase rarísima\\b", "peso": 2, "sug": "x"}]}), encoding="utf-8")
+            original = analizar.Path.home
+            analizar.Path.home = staticmethod(lambda: Path(tmp))
+            try:
+                r = analizar.analizar("Esta es una frase rarísima en el texto.", "es")
+            finally:
+                analizar.Path.home = original
+        self.assertTrue(any(h["cat"] == "propio" for h in r["hallazgos"]))
+
     def test_lee_docx(self):
         parrafos = leer("ia-es.txt").split("\n\n")
         cuerpo = "".join(f'<w:p><w:r><w:t xml:space="preserve">{p}</w:t></w:r></w:p>' for p in parrafos)

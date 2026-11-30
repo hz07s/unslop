@@ -121,7 +121,7 @@ def es_emoji(ch: str) -> bool:
 
 def analizar(texto: str, lang: str | None = None) -> dict:
     lang = lang or detectar_idioma(texto)
-    patrones = json.loads((AQUI / "patrones.json").read_text(encoding="utf-8"))[lang]
+    patrones = json.loads((AQUI / "patrones.json").read_text(encoding="utf-8"))[lang] + cargar_patrones_propios(lang)
 
     toks = palabras(texto)
     n = max(len(toks), 1)
@@ -320,6 +320,83 @@ def analizar(texto: str, lang: str | None = None) -> dict:
         "avisos": avisos,
     }
 
+
+def segmentos(texto: str, lang: str, objetivo: int = 250) -> list[dict]:
+    """Divide el texto en tramos de ~250 palabras (por oraciones completas) y puntúa cada uno.
+
+    Turnitin puntúa por segmentos de unos cientos de palabras: un tramo sin reescribir puede
+    pesar en el resultado aunque el resto esté bien. Esto muestra cuáles quedan "calientes".
+    """
+    ors = oraciones(texto)
+    grupos: list[list[str]] = []
+    actual: list[str] = []
+    cuenta = 0
+    for o in ors:
+        actual.append(o)
+        cuenta += len(palabras(o))
+        if cuenta >= objetivo:
+            grupos.append(actual)
+            actual, cuenta = [], 0
+    if actual:
+        if grupos and cuenta < objetivo * 0.5:
+            grupos[-1].extend(actual)  # un resto corto se une al último tramo
+        else:
+            grupos.append(actual)
+    salida = []
+    for g in grupos:
+        seg = " ".join(g)
+        r = analizar(seg, lang)
+        # ubica la línea donde empieza el tramo
+        primeras = palabras(g[0])[:6]
+        m = re.search(r"\W+".join(map(re.escape, primeras)), texto) if primeras else None
+        salida.append({
+            "linea": linea_de(texto, m.start()) if m else 0,
+            "palabras": len(palabras(seg)),
+            "indice": r["indice"],
+            "hallazgos_graves": sum(1 for h in r["hallazgos"] if h["peso"] == 3),
+            "inicio": seg[:70],
+        })
+    return salida
+
+
+def cargar_patrones_propios(lang: str) -> list[dict]:
+    """Patrones que el usuario fue registrando (frases que un detector siguió marcando)."""
+    ruta = Path.home() / ".claude" / "unslop" / "patrones-propios.json"
+    if not ruta.exists():
+        return []
+    try:
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        return [p for p in datos.get(lang, []) if re.compile(p["re"])]
+    except (ValueError, KeyError, re.error):
+        print(f"AVISO: no se pudo leer {ruta}; se ignora.", file=sys.stderr)
+        return []
+
+UMBRAL_SEGMENTO = 25
+
+
+def completo(texto: str, lang: str | None = None) -> dict:
+    """Análisis global + por segmentos + veredicto."""
+    r = analizar(texto, lang)
+    segs = segmentos(texto, r["idioma"]) if r["metricas"]["palabras"] >= 400 else []
+    limpios = [s for s in segs if s["indice"] < UMBRAL_SEGMENTO and s["hallazgos_graves"] == 0]
+    r["segmentos"] = segs
+    r["pct_segmentos_limpios"] = round(100 * len(limpios) / len(segs)) if segs else None
+    graves = sum(1 for h in r["hallazgos"] if h["peso"] == 3)
+    pendientes = []
+    if r["indice"] >= 25:
+        pendientes.append(f"índice global {r['indice']} (objetivo < 25)")
+    if graves:
+        pendientes.append(f"{graves} hallazgos de peso 3")
+    if segs and len(limpios) < len(segs):
+        pendientes.append(f"{len(segs) - len(limpios)} de {len(segs)} segmentos todavía calientes")
+    if r["metricas"]["cv_oraciones"] < 0.45 and r["metricas"]["oraciones"] >= 8:
+        pendientes.append(f"ritmo parejo (CV {r['metricas']['cv_oraciones']}, objetivo ≥ 0.45)")
+    marcadores = len(re.findall(r"\[(COMPLETAR|FUENTE)[^\]]*\]", texto))
+    if marcadores:
+        pendientes.append(f"{marcadores} marcadores [COMPLETAR]/[FUENTE] sin rellenar")
+    r["veredicto"] = {"listo": not pendientes, "pendientes": pendientes}
+    return r
+
 # ---------------------------------------------------------------- salida
 
 def barra(valor: float, tope: float, ancho: int = 20) -> str:
@@ -376,8 +453,24 @@ def imprimir(r: dict, max_hallazgos: int = 60) -> None:
         for h in r["hallazgos"][:max_hallazgos]:
             print(f"  L{h['linea']:<4} {'!' * h['peso']:<3} «{h['texto']}» -> {h['sug']}")
 
+    segs = r.get("segmentos") or []
+    if len(segs) > 1:
+        print(f"\nSegmentos de ~250 palabras (Turnitin puntúa por tramos): {r['pct_segmentos_limpios']}% limpios")
+        for i, s in enumerate(segs, 1):
+            marca = "ok " if s["indice"] < UMBRAL_SEGMENTO and not s["hallazgos_graves"] else "XX "
+            print(f"  {marca}#{i:<2} L{s['linea']:<5} índice {s['indice']:>3}  graves {s['hallazgos_graves']}  «{s['inicio']}...»")
+
     for a in r["avisos"]:
         print(f"\nAVISO: {a}")
+
+    v = r.get("veredicto")
+    if v:
+        if v["listo"]:
+            print("\nVEREDICTO: sin señales pendientes según el analizador. Revisa igual como lector humano.")
+        else:
+            print("\nVEREDICTO: falta pulir ->")
+            for p in v["pendientes"]:
+                print(f"  - {p}")
     print()
 
 
@@ -388,6 +481,8 @@ def comparar(a: dict, b: dict) -> None:
     for k in claves:
         print(f"  {k:<36} {a['metricas'][k]!s:>7} -> {b['metricas'][k]!s:<7}")
     print(f"  {'hallazgos léxicos':<36} {len(a['hallazgos']):>7} -> {len(b['hallazgos']):<7}")
+    if a.get("pct_segmentos_limpios") is not None or b.get("pct_segmentos_limpios") is not None:
+        print(f"  {'% segmentos limpios':<36} {a.get('pct_segmentos_limpios')!s:>7} -> {b.get('pct_segmentos_limpios')!s:<7}")
     print()
 
 
@@ -402,9 +497,9 @@ def main() -> None:
     ap.add_argument("--max", type=int, default=60, help="máximo de hallazgos a mostrar")
     args = ap.parse_args()
 
-    r1 = analizar(leer(args.archivo), args.lang)
+    r1 = completo(leer(args.archivo), args.lang)
     if args.comparar:
-        r2 = analizar(leer(args.comparar), args.lang or r1["idioma"])
+        r2 = completo(leer(args.comparar), args.lang or r1["idioma"])
         if args.json:
             print(json.dumps({"antes": r1, "despues": r2}, ensure_ascii=False, indent=2))
         else:

@@ -1,7 +1,7 @@
 ---
 name: unslop
-description: Reescribe textos generados o asistidos por IA (ensayos, informes, artículos, monografías, posts, correos, cartas) para que suenen escritos por una persona. Elimina los patrones de redacción de los modelos de lenguaje (muletillas, inflación, tríadas, paralelismos, ritmo monótono, formato de chatbot), aplica la voz del autor y baja las señales que miran detectores como Turnitin, GPTZero o Copyleaks, sin trucos que los delaten. Funciona en español e inglés. Úsalo cuando el usuario diga /unslop, "humanizar", "humaniza este texto", "que no parezca hecho con IA", "suena a ChatGPT", "bájale el % de IA", "pasa Turnitin" o "reescríbelo más natural".
-argument-hint: "<archivo o texto> [ligero|medio|profundo] [academico|informe|articulo|blog|redes|correo|carta] [analizar | voz]"
+description: Reescribe textos generados o asistidos por IA (ensayos, informes, artículos, monografías, posts, correos, cartas) para que suenen escritos por una persona. Elimina los patrones de redacción de los modelos de lenguaje (muletillas, inflación, tríadas, paralelismos, ritmo monótono, formato de chatbot), aplica la voz del autor y baja las señales que miran detectores como Turnitin, GPTZero o Copyleaks, sin trucos que los delaten. Funciona en español e inglés. Úsalo cuando el usuario diga /unslop, "humanizar", "humaniza este texto", "que no parezca hecho con IA", "suena a ChatGPT", "bájale el % de IA", "pasa Turnitin", "Turnitin me marcó esto" o "reescríbelo más natural".
+argument-hint: "<archivo o texto> [ligero|medio|profundo] [academico|informe|articulo|blog|redes|correo|carta] [analizar | voz | entrevista | registrar]"
 ---
 
 # /unslop
@@ -18,6 +18,8 @@ Lo que de verdad hace humano un texto no es cambiar sinónimos: es **contenido e
 - `references/generos.md`: ajustes por tipo de texto (académico, informe, artículo, redes, correo, carta).
 - `references/voz.md`: cómo extraer y aplicar la voz del autor a partir de muestras.
 - `references/ejemplos.md`: pares antes/después comentados. Úsalos para calibrar el nivel.
+- `references/entrevista.md`: modo `entrevista` (el texto se arma con las palabras del autor). Léelo en ese modo.
+- `references/validacion.md`: cómo probar con detectores y registrar lo que sigue fallando. Léelo en `registrar` o si el usuario trae un resultado de un detector.
 - `scripts/analizar.py`: diagnóstico automático (solo biblioteca estándar de Python). `scripts/patrones.json`: su léxico.
 
 ## 0. Modos
@@ -26,6 +28,13 @@ Lo que de verdad hace humano un texto no es cambiar sinónimos: es **contenido e
 - `profundo`: además, rehace la estructura (introducción, orden de argumentos, cierre), mete contenido concreto y voz propia. Es el que más baja la señal de IA y el que más pide al usuario.
 - `analizar`: solo diagnóstico. Ejecuta el script, lista los patrones encontrados y da 5 recomendaciones priorizadas. No reescribe.
 - `voz`: construye o actualiza el perfil de voz del usuario (ver `references/voz.md`) y lo guarda en `~/.claude/unslop/voz.md`.
+- `entrevista`: el más fiable de todos. En vez de reescribir el texto de IA, le hace preguntas al autor y arma el texto con sus propias respuestas (ver `references/entrevista.md`). Recomiéndalo para trabajos importantes o cuando un detector siguió marcando después de `profundo`.
+- `registrar`: el usuario trae el resultado de un detector (porcentaje, frases resaltadas o una captura). Reescribe solo lo resaltado y agrega las construcciones que siguieron marcando a `~/.claude/unslop/patrones-propios.json` (ver `references/validacion.md`).
+
+**Qué tan fiable es cada camino** (dilo así al usuario cuando pregunte por Turnitin, sin inventar porcentajes):
+1. `entrevista`, o `profundo` con los `[COMPLETAR]` rellenados por el autor: lo más fiable, porque buena parte del texto es humano de verdad.
+2. `profundo` sin aporte del autor: baja mucho las señales, pero el contenido sigue siendo el del modelo.
+3. `medio` o `ligero`: limpia el estilo; no basta para un texto 100% generado si se va a pasar por un detector.
 
 ## 1. Entrada y contexto
 1. Obtén el texto: pegado en el chat, o un archivo (`.txt`, `.md`, `.docx`; para `.pdf` extrae el texto primero). Si es largo (más de ~2500 palabras), trabaja por secciones y mantén la coherencia entre ellas.
@@ -103,9 +112,12 @@ Quien reescribe también es un modelo, y tiene sus muletillas. Al reescribir, ev
 - Si la reescritura sale del analizador con hallazgos nuevos que no estaban en el original, son tuyos: corrígelos.
 
 ## 4. Verificación
-1. Guarda la versión nueva y compara: `python <skill>/scripts/analizar.py original.txt --comparar nuevo.txt`.
-2. Criterios mínimos (modo `medio` o más): índice < 25, cero hallazgos de peso 3, CV de oraciones ≥ 0.45, conectores iniciales < 12%, tríadas ≤ 2 por 1000 palabras, párrafos con cierre interpretativo ≤ 25%, ninguna zona caliente con puntaje > 15. Si no se cumplen, vuelve a la capa que corresponda. No persigas el 0: un texto humano también tiene algún "sin embargo".
-3. Relee entero como lector humano:
+1. Guarda la versión nueva y compara: `python <skill>/scripts/analizar.py original.txt --comparar nuevo.txt`. El informe termina con un **VEREDICTO** y, en textos de 400 palabras o más, con los **segmentos de ~250 palabras**. Turnitin puntúa por tramos, así que un solo tramo caliente (marcado `XX`) puede subir el resultado aunque el resto esté bien.
+2. Criterios mínimos (modo `medio` o más): índice < 25, cero hallazgos de peso 3, CV de oraciones ≥ 0.45, conectores iniciales < 12%, tríadas ≤ 2 por 1000 palabras, párrafos con cierre interpretativo ≤ 25%, ninguna zona caliente con puntaje > 15 y **todos los segmentos limpios** (el veredicto dice "sin señales pendientes"). Si queda un segmento caliente, reescribe solo ese tramo y vuelve a medir. Repite como máximo 3 rondas; si no baja, el problema es de contenido: propón `entrevista` para esa parte. Si no se cumplen, vuelve a la capa que corresponda. No persigas el 0: un texto humano también tiene algún "sin embargo".
+3. Relee entero como **lector escéptico** (un docente que sospecha), no como autor:
+   - ¿Hay alguna frase que podría estar en cualquier trabajo sobre el tema? Cámbiala o pide un dato.
+   - ¿La introducción y la conclusión, que son lo primero que se mira, suenan a la misma persona que el desarrollo?
+   - ¿Hay algo que el autor no sabría explicar si se lo preguntan? Simplifícalo o márcalo.
    - ¿Dice lo mismo que el original? ¿Se perdió algún dato, cita o matiz?
    - ¿Caíste en un patrón nuevo? (todas las oraciones cortas, preguntas retóricas en cada párrafo, "Y" al inicio de muchas oraciones, coloquialismos forzados). Eso también delata.
    - ¿Suena a la misma persona de principio a fin?
@@ -113,9 +125,10 @@ Quien reescribe también es un modelo, y tiene sus muletillas. Al reescribir, ev
 
 ## 5. Entrega
 1. El texto final completo, listo para copiar. Si el original era un archivo, entrégalo en el mismo formato: para `.docx`, usa la skill de Word si está disponible y cambia solo el texto de los párrafos, conservando estilos, títulos, tablas, notas al pie y la bibliografía; si no se puede, entrega el texto y avisa qué hay que pegar dónde.
-2. Un resumen breve: índice antes → después y las 4 o 5 transformaciones principales.
+2. Un resumen breve: índice y % de segmentos limpios antes → después, y las 4 o 5 transformaciones principales.
 3. Los marcadores `[COMPLETAR: ...]` y `[FUENTE]` que quedaron, en lista, explicando qué poner en cada uno. Insiste en que rellenarlos con contenido propio es lo que más humaniza y lo que más protege al autor.
-4. Si es un trabajo para un curso: 3 o 4 ideas del texto que el autor debería poder explicar con sus palabras si se lo preguntan, y una recomendación de guardar borradores o el historial de versiones.
+4. Si el texto se va a pasar por un detector: recomienda probarlo antes en dos detectores gratuitos (ver `references/validacion.md`) y volver con las frases resaltadas usando `registrar`.
+5. Si es un trabajo para un curso: 3 o 4 ideas del texto que el autor debería poder explicar con sus palabras si se lo preguntan, y una recomendación de guardar borradores o el historial de versiones.
 
 ## Reglas
 - Nunca uses trucos de evasión: homoglifos (letras cirílicas que parecen latinas), caracteres invisibles, texto blanco, espacios raros, errores ortográficos a propósito, ni traducción de ida y vuelta. Los detectores actuales los marcan como manipulación y quedan peor que un texto con IA.

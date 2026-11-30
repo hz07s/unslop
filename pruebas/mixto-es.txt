@@ -1,0 +1,21 @@
+La IA en el aula: lo que ya cambió y lo que todavía no
+
+Hace tres semestres, en el curso de Programación I, el docente empezó a usar un corrector automático para los laboratorios. Antes esperábamos una semana por la nota; ahora el sistema devuelve los errores en minutos. Esa es, para mí, la diferencia más concreta que trae la inteligencia artificial a la educación: el tiempo entre equivocarse y enterarse se vuelve casi nulo.
+
+El docente también ganó algo. Ya no revisa ochenta entregas a mano, así que dedica la clase siguiente a los errores que más se repitieron. Los tutores personalizados van por la misma línea. Un estudiante que se traba con los punteros puede pedir otro ejercicio, y otro, sin esperar a que el grupo avance (o sin la vergüenza de preguntar lo mismo tres veces).
+
+¿Mejora eso las notas? Hay evidencia, pero menos de la que prometen las empresas. El metaanálisis de Ma et al. (2014) sobre sistemas de tutoría inteligente encontró un efecto moderado frente a la clase tradicional, y casi nulo frente a la tutoría humana uno a uno. O sea: ayudan, sobre todo donde no hay un profesor disponible.
+
+Los problemas tampoco son abstractos. Para usar estas plataformas hay que ceder datos de rendimiento que alguien guarda, y no siempre queda claro quién. Y en Arequipa, sin ir lejos, varios compañeros de provincia hacían los laboratorios desde el celular porque no tenían computadora en casa; un tutor que exige buena conexión les sirve poco.
+
+Mi conclusión es más modesta que la de los folletos. La IA ya acorta la retroalimentación y libera horas del docente. No reemplaza al profesor, y si la universidad no resuelve el acceso, va a ensanchar la brecha que dice cerrar.
+
+En el mundo actual, la inteligencia artificial juega un papel fundamental en la transformación de la educación. Cabe destacar que esta tecnología no solo optimiza los procesos de enseñanza, sino que también potencia el aprendizaje personalizado de los estudiantes. Sin lugar a dudas, estamos ante un antes y un después en el ámbito educativo.
+
+En este sentido, es importante señalar que las herramientas basadas en IA permiten a los docentes ahorrar tiempo, mejorar la evaluación y fomentar la participación. Además, los estudiantes pueden acceder a una amplia gama de recursos adaptados a sus necesidades, ritmos y estilos de aprendizaje, lo que pone de manifiesto el enorme potencial de estas tecnologías.
+
+Por otro lado, diversos estudios señalan que el uso de plataformas inteligentes mejora significativamente el rendimiento académico. Asimismo, la IA facilita la detección temprana de dificultades, permitiendo así una intervención oportuna y eficaz. No se trata solo de incorporar tecnología, sino de repensar el modelo educativo en su conjunto.
+
+Sin embargo, también existen desafíos importantes que deben abordarse. La privacidad de los datos, la brecha digital y la dependencia tecnológica son aspectos que requieren una reflexión profunda. Es fundamental que las instituciones educativas desarrollen políticas claras, éticas y responsables para garantizar un uso adecuado de estas herramientas.
+
+En conclusión, la inteligencia artificial representa una oportunidad transformadora para la educación. Si se implementa de manera adecuada, puede convertirse en un pilar fundamental para construir un sistema educativo más inclusivo, eficiente y equitativo. El futuro de la educación es prometedor, y la IA seguirá evolucionando para ofrecer nuevas posibilidades.

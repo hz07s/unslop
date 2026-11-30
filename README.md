@@ -42,6 +42,8 @@ El analizador necesita Python 3.10 o superior, sin librerías extra.
 /unslop post.md ligero redes            # solo limpia
 /unslop informe.docx analizar           # solo diagnóstico, no reescribe
 /unslop voz                             # crea tu perfil de voz con muestras tuyas
+/unslop ensayo.docx entrevista            # te pregunta y arma el texto con tus palabras
+/unslop registrar                         # traes lo que marcó el detector y lo corrige
 ```
 O en lenguaje natural: "esto suena a ChatGPT, arréglalo", "bájale el % de IA", "hazlo más natural".
 
@@ -49,7 +51,17 @@ O en lenguaje natural: "esto suena a ChatGPT, arréglalo", "bájale el % de IA",
 |---|---|---|
 | `ligero` | léxico, formato, residuos de chat | el texto ya es bueno, o es tuyo y lo marcaron por error |
 | `medio` | + ritmo, arranques, tríadas, párrafos | lo normal |
-| `profundo` | + estructura, contenido concreto, tu voz | texto muy "de IA"; es el que más funciona |
+| `profundo` | + estructura, contenido concreto, tu voz | texto muy "de IA" |
+| `entrevista` | te hace preguntas y arma el texto con tus respuestas | trabajos importantes; **el más fiable ante Turnitin** |
+| `registrar` | corrige lo que un detector resaltó y lo recuerda para siempre | después de probar en un detector |
+
+### ¿Qué tan fiable es con Turnitin?
+Nadie puede garantizarte un número: Turnitin no es público, cambia su modelo y desde mayo de 2026 su detector en español reconoce los modelos recientes. Lo que sí se sabe es qué lo hace fiable, de más a menos:
+1. **`entrevista`**, o **`profundo` con los `[COMPLETAR]` rellenados por ti**. Buena parte del texto es tuyo de verdad, y eso no lo distingue ningún detector.
+2. **`profundo` sin aporte tuyo**: baja mucho las señales, pero el contenido sigue siendo el de la IA.
+3. **`medio` / `ligero`**: limpian el estilo. No bastan para un texto 100% generado.
+
+Antes de entregar, pruébalo en dos detectores gratuitos (GPTZero, Copyleaks) y vuelve con `/unslop registrar` y las frases que marquen. Así la skill aprende tus casos: guarda esas construcciones en `~/.claude/unslop/patrones-propios.json` y las vigila en adelante.
 
 ### El analizador solo
 ```bash
@@ -57,8 +69,8 @@ python unslop/scripts/analizar.py mi-texto.txt
 python unslop/scripts/analizar.py original.txt --comparar reescrito.txt
 python unslop/scripts/analizar.py trabajo.docx --json
 ```
-Además del índice, muestra las **zonas calientes** (los párrafos con más señales, para empezar por ellos), el ritmo de oraciones y párrafos, los conectores, las tríadas, los cierres interpretativos y cada frase sospechosa con su línea y una pista para reescribirla.
-Prueba con los ejemplos: `python unslop/scripts/analizar.py pruebas/ia-es.txt --comparar pruebas/humano-es.txt` (índice 80 → 0).
+Además del índice, analiza el texto **por segmentos de ~250 palabras**, porque Turnitin puntúa por tramos y uno sin reescribir basta para subir el resultado. Termina con un **veredicto** de lo que falta. También muestra las **zonas calientes** (los párrafos con más señales, para empezar por ellos), el ritmo de oraciones y párrafos, los conectores, las tríadas, los cierres interpretativos y cada frase sospechosa con su línea y una pista para reescribirla.
+Prueba con los ejemplos: `python unslop/scripts/analizar.py pruebas/ia-es.txt --comparar pruebas/humano-es.txt` (índice 80 → 0). Y `pruebas/mixto-es.txt` (mitad humana, mitad IA) muestra cómo el análisis por segmentos encuentra el tramo de IA aunque el índice global sea medio.
 
 > El índice es una heurística propia para comparar versiones. **No es** el porcentaje de Turnitin ni de ningún otro detector.
 
@@ -79,6 +91,8 @@ unslop/
 │   ├── detectores.md             cómo funcionan Turnitin y compañía
 │   ├── generos.md                ajustes por tipo de texto
 │   ├── voz.md                    perfil de voz del autor
+│   ├── entrevista.md             modo entrevista (el texto con tus palabras)
+│   ├── validacion.md             cómo probar con detectores y registrar fallos
 │   └── ejemplos.md               pares antes/después comentados
 └── scripts/
     ├── analizar.py               diagnóstico (solo biblioteca estándar)
