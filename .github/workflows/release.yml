@@ -1,0 +1,31 @@
+name: Release
+
+# Al subir una etiqueta vX.Y.Z: corre las pruebas, arma unslop.zip y publica la release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m unittest discover -s tests
+      - name: Empaquetar
+        run: |
+          mkdir -p dist
+          zip -r dist/unslop.zip unslop -x '*__pycache__*'
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notas=$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## " v {f=1; next} /^## /{f=0} f' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" dist/unslop.zip \
+            --title "unslop $GITHUB_REF_NAME" \
+            --notes "${notas:-Ver CHANGELOG.md}"$'\n\n'"**Instalar en claude.ai o Claude Desktop:** descarga unslop.zip y súbelo en Configuración → Capacidades → Skills."
