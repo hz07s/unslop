@@ -1,0 +1,11 @@
+La IA en el aula: lo que ya cambió y lo que todavía no
+
+Hace tres semestres, en el curso de Programación I, el docente empezó a usar un corrector automático para los laboratorios. Antes esperábamos una semana por la nota; ahora el sistema devuelve los errores en minutos. Esa es, para mí, la diferencia más concreta que trae la inteligencia artificial a la educación: el tiempo entre equivocarse y enterarse se vuelve casi nulo.
+
+El docente también ganó algo. Ya no revisa ochenta entregas a mano, así que dedica la clase siguiente a los errores que más se repitieron. Los tutores personalizados van por la misma línea. Un estudiante que se traba con los punteros puede pedir otro ejercicio, y otro, sin esperar a que el grupo avance (o sin la vergüenza de preguntar lo mismo tres veces).
+
+¿Mejora eso las notas? Hay evidencia, pero menos de la que prometen las empresas. El metaanálisis de Ma et al. (2014) sobre sistemas de tutoría inteligente encontró un efecto moderado frente a la clase tradicional, y casi nulo frente a la tutoría humana uno a uno. O sea: ayudan, sobre todo donde no hay un profesor disponible.
+
+Los problemas tampoco son abstractos. Para usar estas plataformas hay que ceder datos de rendimiento que alguien guarda, y no siempre queda claro quién. Y en Arequipa, sin ir lejos, varios compañeros de provincia hacían los laboratorios desde el celular porque no tenían computadora en casa; un tutor que exige buena conexión les sirve poco.
+
+Mi conclusión es más modesta que la de los folletos. La IA ya acorta la retroalimentación y libera horas del docente. No reemplaza al profesor, y si la universidad no resuelve el acceso, va a ensanchar la brecha que dice cerrar.
