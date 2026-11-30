@@ -187,8 +187,44 @@ def analizar(texto: str, lang: str | None = None) -> dict:
     emojis = sum(1 for ch in texto if es_emoji(ch))
     comillas_curvas = sum(texto.count(c) for c in "“”‘’") if lang == "en" else 0
     dos_puntos = texto.count(":")
-    invisibles = sum(1 for ch in texto if unicodedata.category(ch) == "Cf")
-    homoglifos = len(re.findall(r"[Ѐ-ӿͰ-Ͽ]", texto)) if lang in ("es", "en") else 0
+    invisibles = sum(1 for ch in texto if unicodedata.category(ch) == "Cf" and ch != "﻿")
+    # Homoglifo = letra cirílica o griega metida DENTRO de una palabra latina ("tеxto" con е cirílica).
+    # Símbolos sueltos como Ω, α o µ en un informe técnico no cuentan.
+    # Cirílicas: basta con que toquen una letra latina. Griegas: solo entre dos letras latinas
+    # (así "kΩ" o "µA" no cuentan, pero "lοgo" con ο griega sí).
+    lat = "A-Za-zÁÉÍÓÚÑáéíóúñ"
+    homoglifos = len(re.findall(
+        rf"(?<=[{lat}])[Ѐ-ӿ]|[Ѐ-ӿ](?=[{lat}])|(?<=[{lat}])[Ͱ-Ͽ](?=[{lat}])", texto))
+
+    # --- títulos en Mayúscula Inicial En Cada Palabra (en español es un calco del inglés)
+    menores = {"de", "del", "la", "el", "los", "las", "y", "e", "o", "u", "en", "a", "con", "para", "por", "un", "una", "al", "of", "the", "and", "in", "on", "for", "to", "a", "an"}
+    titulos_caps = 0
+    for linea in texto.splitlines():
+        l = linea.strip().lstrip("#").strip()
+        ps = l.split()
+        if 3 <= len(ps) <= 12 and not l.endswith((".", ":", ";", ",")):
+            plenas = [p for p in ps if p.lower() not in menores]
+            if len(plenas) >= 3 and all(p[0].isupper() for p in plenas if p[0].isalpha()):
+                titulos_caps += 1
+    if lang == "en":
+        titulos_caps = 0  # en inglés el Title Case es normal
+
+    # --- molde de párrafo: termina con una oración que interpreta o resume
+    re_interpreta = re.compile(
+        r"(demuestra|evidencia|refleja|subraya|resalta|pone de manifiesto|pone de relieve|lo que (permite|significa|implica)|"
+        r"de esta (manera|forma)|así,|en definitiva|sin duda|es fundamental|es clave|es esencial|"
+        r"highlight|underscor|demonstrat|reflect|showcas|ultimately|this (shows|means)|in short)", re.IGNORECASE)
+    cierres_interpretativos = 0
+    for p in pars:
+        ors_p = [o for o in RE_ORACION.split(re.sub(r"\s+", " ", p)) if o.strip()]
+        if len(ors_p) >= 2 and re_interpreta.search(ors_p[-1]):
+            cierres_interpretativos += 1
+    ratio_cierres = cierres_interpretativos / len(pars) if pars else 0
+
+    # --- puntuación interna por oración (comas, punto y coma, dos puntos, paréntesis, rayas)
+    punt = [len(re.findall(r"[,;:()—–]", o)) / max(len(palabras(o)), 1) * 10 for o in ors]
+    punt_media = statistics.mean(punt) if punt else 0
+    punt_cv = (statistics.pstdev(punt) / punt_media) if len(punt) > 1 and punt_media else 0
 
     # --- señales humanas (presencia = buena señal)
     primera_persona = len(re.findall(
@@ -197,6 +233,27 @@ def analizar(texto: str, lang: str | None = None) -> dict:
     parentesis = texto.count("(")
     numeros = len(re.findall(r"\b\d+(?:[.,]\d+)?\s?%?", texto))
     diversidad = mattr(toks)
+
+    # --- zonas calientes: párrafos con más señales (como el resaltado de Turnitin)
+    zonas = []
+    desde = 0
+    for p in pars:
+        ini = texto.find(p, desde)
+        if ini < 0:
+            continue
+        fin = ini + len(p)
+        desde = fin
+        l_ini, l_fin = linea_de(texto, ini), linea_de(texto, fin)
+        np_ = max(len(palabras(p)), 1)
+        peso_p = sum(h["peso"] for h in hallazgos if l_ini <= h["linea"] <= l_fin)
+        ors_p = [o for o in RE_ORACION.split(re.sub(r"\s+", " ", p)) if len(o.split()) >= 2]
+        lp = [len(palabras(o)) for o in ors_p]
+        unif = max(0.0, 0.5 - cv(lp)) * 10 if len(lp) >= 3 else 0.0
+        conect = sum(1 for o in ors_p if re.match(r"(Además|Asimismo|Por otro lado|Por otra parte|No obstante|Sin embargo|Finalmente|En este sentido|En conclusión|Moreover|Furthermore|Additionally|However|Ultimately|Overall)\b", o))
+        puntaje = peso_p * 100 / np_ + unif + conect * 2
+        zonas.append({"lineas": f"{l_ini}-{l_fin}" if l_fin != l_ini else str(l_ini), "puntaje": round(puntaje, 1),
+                      "inicio": re.sub(r"\s+", " ", p)[:70]})
+    zonas.sort(key=lambda z: -z["puntaje"])
 
     # ---------------------------------------------------- puntuación 0-100
     # Cada componente aporta como máximo su tope; el total se recorta a 100.
@@ -210,6 +267,8 @@ def analizar(texto: str, lang: str | None = None) -> dict:
     comp["triadas"] = min(7, max(0, triadas * por_mil - 2) * 1.5)
     comp["formato"] = min(12, rayas * por_mil * 1.2 + negritas * 0.8 + emojis * 1.5 + vineta_negrita * 1.5 + comillas_curvas * 0.1)
     comp["inicios"] = min(5, sum(v - 2 for v in inicios_rep.values()) * 1.5)
+    comp["molde"] = min(6, max(0, (ratio_cierres - 0.25) * 12) + titulos_caps * 1.0) if len(pars) >= 3 else min(6, titulos_caps * 1.0)
+    comp["puntuacion"] = min(4, max(0, (0.45 - punt_cv) * 10)) if len(punt) >= 8 else 0.0
     bono_humano = min(10, (2 if primera_persona else 0) + (2 if preguntas else 0) + min(3, parentesis) + min(3, numeros * por_mil / 3))
     indice = max(0, min(100, round(sum(comp.values()) - bono_humano * 0.6)))
 
@@ -248,8 +307,13 @@ def analizar(texto: str, lang: str | None = None) -> dict:
             "emojis": emojis,
             "dos_puntos": dos_puntos,
             "diversidad_lexica_mattr": round(diversidad, 3),
+            "pct_parrafos_con_cierre_interpretativo": round(ratio_cierres * 100),
+            "titulos_mayuscula_cada_palabra": titulos_caps,
+            "puntuacion_interna_por_10_palabras": round(punt_media, 2),
+            "cv_puntuacion": round(punt_cv, 2),
             "senales_humanas": {"primera_persona": primera_persona, "preguntas": preguntas, "parentesis": parentesis, "cifras": numeros},
         },
+        "zonas_calientes": zonas[:5],
         "inicios_repetidos": inicios_rep,
         "categorias": dict(por_cat.most_common()),
         "hallazgos": hallazgos,
@@ -270,7 +334,7 @@ def imprimir(r: dict, max_hallazgos: int = 60) -> None:
     print("(Heurística propia para comparar versiones; NO es el % de Turnitin.)\n")
 
     print("Componentes:")
-    topes = {"lexico": 35, "ritmo": 20, "parrafos": 8, "conectores": 10, "triadas": 7, "formato": 12, "inicios": 5, "bono_humano": 10}
+    topes = {"lexico": 35, "ritmo": 20, "parrafos": 8, "conectores": 10, "triadas": 7, "formato": 12, "inicios": 5, "molde": 6, "puntuacion": 4, "bono_humano": 10}
     for k, v in r["componentes"].items():
         print(f"  {k:<12} {v:>5}  [{barra(v, topes[k], 12)}]")
 
@@ -283,9 +347,19 @@ def imprimir(r: dict, max_hallazgos: int = 60) -> None:
     print(f"  oraciones que abren con conector: {m['pct_oraciones_con_conector_inicial']}% (ideal < 12%)")
     print(f"  tríadas 'X, Y y Z' por 1000 palabras: {m['triadas_por_1000']}")
     print(f"  rayas (—) por 1000 palabras: {m['rayas_por_1000']}   negritas: {m['negritas']}   emojis: {m['emojis']}   viñetas: {m['vinetas']} ({m['vinetas_con_negrita']} con negrita inicial)")
+    print(f"  párrafos que cierran interpretando ('lo que demuestra...'): {m['pct_parrafos_con_cierre_interpretativo']}% (más de 25% = molde)")
+    print(f"  puntuación interna: {m['puntuacion_interna_por_10_palabras']} signos/10 palabras, variación (CV) {m['cv_puntuacion']} (menos de 0.45 = pareja)")
+    if m["titulos_mayuscula_cada_palabra"]:
+        print(f"  títulos con Mayúscula En Cada Palabra: {m['titulos_mayuscula_cada_palabra']} (en español, solo la inicial)")
     print(f"  diversidad léxica (MATTR): {m['diversidad_lexica_mattr']}")
     sh = m["senales_humanas"]
     print(f"  señales humanas -> 1.ª persona: {sh['primera_persona']}, preguntas: {sh['preguntas']}, paréntesis: {sh['parentesis']}, cifras: {sh['cifras']}")
+
+    if r["zonas_calientes"] and len(r["zonas_calientes"]) > 1:
+        print("\nZonas calientes (párrafos con más señales; empieza por aquí):")
+        for z in r["zonas_calientes"][:3]:
+            if z["puntaje"] > 0:
+                print(f"  L{z['lineas']:<8} puntaje {z['puntaje']:>5}  «{z['inicio']}...»")
 
     if r["inicios_repetidos"]:
         print("\nArranques de oración repetidos (3+ veces):")
@@ -310,7 +384,7 @@ def imprimir(r: dict, max_hallazgos: int = 60) -> None:
 def comparar(a: dict, b: dict) -> None:
     print("\n=== Comparación antes -> después ===")
     print(f"Índice: {a['indice']} -> {b['indice']}  ({b['indice'] - a['indice']:+d})")
-    claves = ["palabras", "cv_oraciones", "pct_oraciones_14_30", "cv_parrafos", "pct_oraciones_con_conector_inicial", "triadas_por_1000", "rayas_por_1000", "negritas", "diversidad_lexica_mattr"]
+    claves = ["palabras", "cv_oraciones", "pct_oraciones_14_30", "cv_parrafos", "pct_oraciones_con_conector_inicial", "triadas_por_1000", "pct_parrafos_con_cierre_interpretativo", "cv_puntuacion", "rayas_por_1000", "negritas", "diversidad_lexica_mattr"]
     for k in claves:
         print(f"  {k:<36} {a['metricas'][k]!s:>7} -> {b['metricas'][k]!s:<7}")
     print(f"  {'hallazgos léxicos':<36} {len(a['hallazgos']):>7} -> {len(b['hallazgos']):<7}")

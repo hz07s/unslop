@@ -52,3 +52,12 @@ Sentence-initial "Moreover/Furthermore/Additionally/Consequently/Ultimately/Over
 
 ## 10. Over-correction to avoid
 Forced slang, fragments everywhere, "And"/"But" starting half the sentences, thesaurus swaps (the signature of paraphrasers; Turnitin has a dedicated "AI-paraphrased" category and a bypasser detector for English), deliberate typos, invented personal anecdotes.
+
+## 11. Corrective framing and reveals (2025-2026 models) ★★★
+"Contrary to popular belief...", "What no one tells you is...", "The real problem isn't X", "The question is no longer whether...", "The result? ...", "Here's where it gets interesting", "And that changes everything", "Let's be honest", "The short answer:". State the point directly.
+
+## 12. Model-specific tells (2026, indicative)
+- About two thirds of tells are specific to one model family (Graphite study, as reported by Inc.). Ask which model produced the text.
+- Em dashes are no longer a general tell: Gemini almost dropped them; Claude still overuses them (The Economist analysis, via Fast Company).
+- The stronger cross-model signal is **uniformity**: long sentences of similar length, blocky paragraphs, light or regular punctuation.
+- Reported words: "dependable" (Claude), "another dimension" and corrective framing (OpenAI), "quiet/quietly" across models (anecdotal).

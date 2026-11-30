@@ -57,7 +57,8 @@ python unslop/scripts/analizar.py mi-texto.txt
 python unslop/scripts/analizar.py original.txt --comparar reescrito.txt
 python unslop/scripts/analizar.py trabajo.docx --json
 ```
-Prueba con los ejemplos: `python unslop/scripts/analizar.py pruebas/ia-es.txt --comparar pruebas/humano-es.txt` (índice 76 → 0).
+Además del índice, muestra las **zonas calientes** (los párrafos con más señales, para empezar por ellos), el ritmo de oraciones y párrafos, los conectores, las tríadas, los cierres interpretativos y cada frase sospechosa con su línea y una pista para reescribirla.
+Prueba con los ejemplos: `python unslop/scripts/analizar.py pruebas/ia-es.txt --comparar pruebas/humano-es.txt` (índice 80 → 0).
 
 > El índice es una heurística propia para comparar versiones. **No es** el porcentaje de Turnitin ni de ningún otro detector.
 
@@ -82,16 +83,28 @@ unslop/
 └── scripts/
     ├── analizar.py               diagnóstico (solo biblioteca estándar)
     └── patrones.json             léxico del diagnóstico (editable)
-pruebas/                          textos de prueba
-empaquetar.ps1                    genera dist/unslop.zip para claude.ai
+pruebas/                          textos de prueba (IA vs. humano)
+tests/                            pruebas automáticas del analizador
+empaquetar.ps1                    genera dist/unslop.zip en local
+.github/workflows/                CI y release automática con el .zip
 ```
 
-¿Encontraste un patrón que no está? Agrégalo a `patrones.json` (y a `patrones-*.md`) y abre un PR.
+## Contribuir
+¿Encontraste un patrón que no está, o una frase que un detector sigue marcando? Agrégalo a `patrones.json` (y a `patrones-*.md`), corre las pruebas y abre un PR:
+```bash
+python -m unittest discover -s tests
+```
+Para publicar una versión: actualiza `CHANGELOG.md`, crea la etiqueta (`git tag v1.2.0 && git push --tags`) y GitHub Actions arma la release con el `.zip`.
 
 ## Fuentes
 - [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) (WikiProject AI Cleanup).
 - Turnitin, anuncio de la detección de *AI bypassers* (agosto de 2025): [The Journal](https://thejournal.com/articles/2025/09/02/new-turnitin-bypasser-detection-feature-helps-identify-use-of-ai-humanizer-tools.aspx), [Plagiarism Today](https://www.plagiarismtoday.com/2025/08/27/turnitin-launches-anti-ai-humanizer-feature/).
+- Señales nuevas de 2026: [Fast Company sobre el análisis de The Economist](https://www.fastcompany.com/91584243/how-to-identify-ai-generated-writing-viral-report-has-surprising-new-clues-economist), [Inc. sobre el estudio de Graphite](https://www.inc.com/chris-morris/wondering-if-ai-wrote-that-document-these-are-the-surprising-new-clues/91413963).
+- Turnitin, [Product updates](https://guides.turnitin.com/hc/en-us/articles/29645383597965-Turnitin-product-updates).
 - Ma, W., Adesope, O. O., Nesbit, J. C. y Liu, Q. (2014). Intelligent tutoring systems and learning outcomes: A meta-analysis. *Journal of Educational Psychology, 106*(4), 901-918 (usado en los ejemplos).
+
+## In English
+**unslop** is a Claude skill (Claude Code, claude.ai, Claude Desktop) that rewrites AI-generated or AI-assisted text so it reads as human-written, in Spanish and English. It works like an editor, not a synonym spinner. It works in layers: structure, concrete content (with `[COMPLETAR]` placeholders instead of invented facts), sentence rhythm, vocabulary, formatting and the author's own voice. It ships with a dependency-free analyzer (`unslop/scripts/analizar.py`) that scores AI-writing patterns, highlights the worst paragraphs and compares before/after. No evasion tricks (homoglyphs, invisible characters), and no promises about detector scores. Install: download `unslop.zip` from Releases and upload it in Settings → Capabilities → Skills, or copy `unslop/` to `~/.claude/skills/`.
 
 ## Licencia
 MIT.

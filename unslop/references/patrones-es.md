@@ -134,7 +134,7 @@ Bórralos siempre: "¡Claro!", "¡Excelente pregunta!", "Aquí tienes...", "A co
 - Listas con viñetas donde debería haber prosa; sobre todo "**Término:** explicación".
 - Negritas decorativas en medio del texto.
 - Emojis en textos formales; ✅ 🚀 💡 en posts.
-- Rayas (—) para cualquier inciso. En español la raya existe y es correcta, pero la IA la usa en lugares donde un hablante pondría coma, paréntesis o dos puntos. En textos de IA traducidos del inglés aparece pegada sin espacios como en inglés ("algo—como esto").
+- Rayas (—) para cualquier inciso. En español la raya existe y es correcta, pero la IA la usa en lugares donde un hablante pondría coma, paréntesis o dos puntos. En textos de IA traducidos del inglés aparece pegada sin espacios como en inglés ("algo—como esto"). Ojo: desde 2026 varios modelos (Gemini, GPT) casi dejaron de usarlas, así que **no tener rayas no significa nada**; Claude todavía las usa más que los humanos.
 - Dos puntos para todo: "El resultado: un éxito."
 
 ## 13. Uniformidad (lo que no se ve en una sola frase) ★★★
@@ -156,3 +156,28 @@ Al reescribir, no caigas en:
 - Errores ortográficos a propósito.
 - Preguntas retóricas en cada párrafo.
 - Anécdotas personales inventadas.
+
+## 15. Encuadre correctivo y revelaciones (modelos 2025-2026) ★★★
+Los modelos recientes ya evitan "cabe destacar", pero cayeron en otras fórmulas: corrigen una creencia que nadie expresó, o dosifican la información como un gancho.
+
+| Patrón | Qué hacer |
+|---|---|
+| Contrario a lo que muchos creen... / Lo que pocos te dicen es... | Afirma la idea directamente. |
+| El verdadero problema no es X / El real valor está en... | Di cuál es el problema y por qué, sin el contraste. |
+| La pregunta ya no es si X, sino cómo Y | Plantea la pregunta Y y respóndela. |
+| ¿El resultado? / ¿La razón? / ¿La clave? | Intégralo en la oración: "Eso subió las ventas un 20%". |
+| El resultado: ... / La lección: ... | Igual. |
+| Y eso lo cambia todo / Aquí viene lo interesante / Pero hay un matiz | Bórralo; si lo que sigue es interesante, se nota solo. |
+| Seamos honestos / La respuesta corta es / Spoiler: | Complicidad de chatbot; bórralo. |
+| Redefine la forma en que... / transforma la manera en que... | "Cambia cómo..." y qué cambia, con un ejemplo. |
+
+## 16. Señales por modelo y novedades de 2026 (orientativo)
+Según un estudio de Graphite citado por la prensa, unos dos tercios de las señales son propias de una sola familia de modelos. Por eso la lista general no basta: si sabes con qué IA se hizo el texto, busca también lo suyo.
+
+- **Tendencia general 2026**: más que palabras, delatan la **uniformidad**. Oraciones largas de largo muy parejo, párrafos en bloque y puntuación pobre o muy regular (análisis de *The Economist*, citado por Fast Company). El analizador lo mide con el CV de oraciones, de párrafos y de puntuación.
+- **Claude** (el que corre esta skill): rayas para incisos, "No es X, es Y", tríadas, cierres redondos tipo aforismo. Se ha reportado "dependable" (en inglés) como palabra muy frecuente.
+- **ChatGPT/GPT**: encuadre correctivo ("el verdadero problema no es..."), "otra dimensión", listas con negrita inicial, emojis en textos informales.
+- **Gemini**: casi sin rayas en 2026; estructura con muchos subtítulos y resúmenes.
+- **Varios modelos**: "quiet/quietly" (en español, "silencioso", "discreto", "en silencio") aparece como comodín según reportes anecdóticos.
+
+Estas señales por modelo vienen de fuentes secundarias y cambian con cada versión. Úsalas como pistas, no como reglas.

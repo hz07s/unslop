@@ -17,6 +17,10 @@ Los clasificadores comerciales (Turnitin, GPTZero, Copyleaks, Originality) no so
 | CV de longitud de párrafo | < 0.20 | 0.35+ | ≥ 0.30 |
 | Oraciones que empiezan con conector | 25-40% | 5-12% | < 12% |
 | Tríadas por 1000 palabras | 6-15 | 1-3 | ≤ 2-3 |
+| Párrafos que cierran con una frase interpretativa | 30-60% | 5-20% | ≤ 25% |
+| CV de la puntuación interna por oración | < 0.45 | 0.6+ | ≥ 0.45 |
+
+Además, el script lista las **zonas calientes**: los párrafos con más señales juntas. Turnitin también puntúa por segmentos, así que un solo párrafo muy "de IA" puede pesar en el resultado aunque el resto esté bien.
 
 Son referencias aproximadas para prosa en español o inglés (ensayo, informe, artículo). En textos técnicos o legales los humanos también son más uniformes; no fuerces.
 

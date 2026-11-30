@@ -6,7 +6,7 @@ Para calibrar el nivel de cada modo. Los datos personales de los "después" son 
 
 ## 1. Ensayo académico (modo profundo)
 
-**Antes** (índice 76 en `analizar.py`):
+**Antes** (índice 80 en `analizar.py`):
 > En el mundo actual, la inteligencia artificial juega un papel fundamental en la transformación de la educación. Cabe destacar que esta tecnología no solo optimiza los procesos de enseñanza, sino que también potencia el aprendizaje personalizado de los estudiantes. Sin lugar a dudas, estamos ante un antes y un después en el ámbito educativo.
 >
 > En este sentido, es importante señalar que las herramientas basadas en IA permiten a los docentes ahorrar tiempo, mejorar la evaluación y fomentar la participación. [...]

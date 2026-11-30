@@ -85,6 +85,15 @@
 
     {"cat": "calco-ingles", "re": "\\b(hacer sentido|en orden a|jugar un rol|a nivel de\\b|en adición|tomar lugar|aplicar para|basado en el hecho de que)", "peso": 2, "sug": "Calco del inglés típico de traducción automática."},
 
+    {"cat": "correctivo", "re": "\\b(contrario a lo que (se|muchos|la mayoría) (cree|creen|piensa|piensan|suele pensar)|lo que (pocos|nadie|casi nadie|muy pocos) (dice|dicen|sabe|saben|menciona|mencionan|te dice|te cuenta))", "peso": 3, "sug": "Encuadre correctivo de plantilla (modelos 2025-2026). Afirma directamente."},
+    {"cat": "correctivo", "re": "\\bel (verdadero|real) (problema|reto|desafío|valor|cambio|secreto) (no )?(es|está|radica)", "peso": 2, "sug": "Encuadre correctivo; di cuál es y por qué."},
+    {"cat": "correctivo", "re": "\\bla (pregunta|cuestión) (ya )?no es (si|qué|cómo)[^.?]{1,80}?,? sino", "peso": 3, "sug": "Fórmula 'la pregunta no es X, sino Y'."},
+    {"cat": "correctivo", "re": "\\b(seamos (honestos|sinceros|claros)|hablemos claro|la respuesta corta es|la versión corta|en pocas palabras:|spoiler:)", "peso": 2, "sug": "Muletilla de complicidad típica de chatbot."},
+    {"cat": "revelacion", "re": "¿(el|la) (resultado|razón|respuesta|clave|diferencia|problema|truco|consecuencia)\\?", "peso": 2, "sug": "Pregunta-revelación ('¿El resultado? ...'). Una vez como mucho."},
+    {"cat": "revelacion", "re": "(^|[.!?]\\s+)(El|La) (resultado|razón|respuesta|clave|diferencia|conclusión|lección): ", "peso": 2, "sug": "Revelación con dos puntos; intégralo en la oración."},
+    {"cat": "revelacion", "re": "\\b(y eso lo cambia todo|esto lo cambia todo|y aquí está lo interesante|aquí viene lo interesante|pero hay (un|una) (detalle|trampa|matiz))", "peso": 3, "sug": "Gancho de plantilla."},
+    {"cat": "inflacion", "re": "\\b(en un (panorama|entorno|contexto) (cada vez más )?(complejo|competitivo|incierto|dinámico))", "peso": 2, "sug": "Marco genérico."},
+    {"cat": "verbo-ia", "re": "\\b(redefin(ir|e|en|iendo) (la forma|el modo|la manera)|transform(ar|a|an|ando) (la forma|el modo|la manera) en que)", "peso": 2, "sug": "'Cambia cómo...' + qué cambia exactamente."},
     {"cat": "cobertura", "re": "\\b(podría decirse que|de alguna manera|en cierta medida|hasta cierto punto|en gran medida)", "peso": 1, "sug": "Cobertura excesiva; afirma o especifica el límite."}
   ],
   "en": [
@@ -124,6 +133,14 @@
 
     {"cat": "chatbot", "re": "\\b(i hope this helps|feel free to|let me know if|certainly!|great question|absolutely!|as an ai|as of my (last|knowledge) (update|cutoff))", "peso": 3, "sug": "Chat residue."},
 
+    {"cat": "correctivo", "re": "\\b(contrary to (popular belief|what (most|many) (people )?(think|believe))|what (no one|nobody|few people) (tells you|talks about|mentions))", "peso": 3, "sug": "Corrective framing (common in 2025-2026 models). State it directly."},
+    {"cat": "correctivo", "re": "\\bthe (real|true) (problem|issue|question|challenge|value|story) (isn'?t|is not|is)", "peso": 2, "sug": "Corrective framing; name it and say why."},
+    {"cat": "correctivo", "re": "\\bthe question (is no longer|isn'?t) (whether|if|how)", "peso": 3, "sug": "'The question isn't X, it's Y' formula."},
+    {"cat": "correctivo", "re": "\\b(let'?s be (honest|clear|real)|the short answer( is)?:?|short version:|spoiler:)", "peso": 2, "sug": "Chummy chatbot aside."},
+    {"cat": "revelacion", "re": "\\b(the|its) (result|reason|answer|catch|key|difference|kicker)\\? ", "peso": 2, "sug": "Question-reveal ('The result? ...'). Once at most."},
+    {"cat": "revelacion", "re": "\\b(and (that|this) changes everything|here'?s where it gets interesting|but there'?s a catch)", "peso": 3, "sug": "Template hook."},
+    {"cat": "inflacion", "re": "\\b(another dimension|a new dimension|reshap(e|es|ed|ing) the way|redefin(e|es|ed|ing) (how|the way))", "peso": 2, "sug": "Inflated change claim; say what changes."},
+    {"cat": "inflacion", "re": "\\b(dependable|quietly|quiet (revolution|confidence|power|strength))\\b", "peso": 1, "sug": "Reported as a frequent tell in 2026 models (single-source/anecdotal). Watch density."},
     {"cat": "cobertura", "re": "\\b(it could be argued|to some extent|arguably|in many ways|generally speaking)", "peso": 1, "sug": "Excessive hedging."}
   ]
 }

@@ -34,6 +34,7 @@ Lo que de verdad hace humano un texto no es cambiar sinónimos: es **contenido e
    - Modo (`ligero`, `medio`, `profundo`).
    - ¿Tiene muestras de su propia escritura? (o si ya existe `~/.claude/unslop/voz.md`, úsalo sin preguntar).
    - Para `profundo`: datos propios que se puedan meter. Experiencias, ejemplos de clase, cifras de su trabajo, el contexto local, la opinión del autor.
+   - Si lo sabe: ¿con qué IA se generó (ChatGPT, Gemini, Claude, Copilot...)? Cada familia de modelos tiene señales propias (ver `references/patrones-es.md` §16), así que conviene saber cuáles buscar.
    Si el usuario no responde o dice "tú decide", usa `medio`, conserva el registro original y sigue.
 3. Variante del español: respeta la del texto o la del usuario. Si no hay pista, usa un español latinoamericano neutro (no "vosotros", no "ordenador" ni "móvil" si el autor dice "computadora" y "celular").
 
@@ -41,14 +42,16 @@ Lo que de verdad hace humano un texto no es cambiar sinónimos: es **contenido e
 1. Guarda el texto original en un archivo temporal y ejecuta:
    `python <ruta-de-la-skill>/scripts/analizar.py original.txt` (o `uv run`, o `py` en Windows).
    Si no se puede ejecutar Python (por ejemplo, sin entorno de código), haz el diagnóstico a mano con `references/patrones-*.md`.
-2. Lee el informe: índice, componentes, hallazgos con número de línea, ritmo (CV de oraciones y párrafos), conectores iniciales, tríadas, formato.
+2. Lee el informe: índice, componentes, **zonas calientes** (los párrafos con más señales: empieza por ellos, igual que Turnitin resalta por segmentos), hallazgos con número de línea, ritmo (CV de oraciones y párrafos), conectores iniciales, tríadas, párrafos con cierre interpretativo, puntuación y formato.
 3. Completa lo que el script no ve, leyendo el texto entero:
    - Estructura de plantilla: introducción que anuncia, tres desarrollos simétricos, párrafo de "desafíos", conclusión que resume.
    - Cada párrafo con el mismo molde (idea, desarrollo, frase de cierre que interpreta).
    - Afirmaciones genéricas que valen para cualquier tema; ejemplos inventados o vagos; cifras redondas sin fuente.
    - Equilibrio artificial: todo tiene "ventajas y desventajas" y el autor nunca toma partido.
    - Tono uniforme de principio a fin, sin una sola opinión, duda real ni detalle personal.
-4. En modo `analizar`, entrega aquí: un resumen corto, los 10 hallazgos más graves con su línea y 5 recomendaciones. Fin.
+4. En modo `analizar`, entrega aquí: un resumen corto, las zonas calientes, los 10 hallazgos más graves con su línea y 5 recomendaciones. Fin.
+
+**Textos largos** (más de ~2500 palabras: monografías, tesis): trabaja sección por sección, empezando por las zonas calientes. Antes, anota los términos técnicos y nombres que deben quedar idénticos en todo el documento, y la voz elegida, para que todas las secciones suenen a la misma persona. Al final, pasa el analizador por el documento completo.
 
 ## 3. Reescritura por capas
 Trabaja en este orden. Cada capa supone que la anterior está hecha.
@@ -90,9 +93,18 @@ Trabaja en este orden. Cada capa supone que la anterior está hecha.
 - Si hay perfil de voz o muestras, aplícalo (`references/voz.md`): largo típico de oración, conectores que usa, grado de formalidad, persona gramatical, muletillas propias, cómo abre y cierra.
 - Un texto académico sigue siendo académico: la voz se nota en las decisiones, los ejemplos y el ritmo, no en meter coloquialismos.
 
+**G. Autovigilancia: no metas tus propias señales**
+Quien reescribe también es un modelo, y tiene sus muletillas. Al reescribir, evita en particular:
+- Rayas (—) para incisos: Claude es de los pocos modelos que todavía las usa más que los humanos. En la versión final, cero o casi cero, salvo que el original o el autor las usen.
+- Contrastes "No es X, es Y" / "no se trata de X, sino de Y", también cuando parecen elegantes.
+- Tríadas de adjetivos o de ejemplos; terminar párrafos con una frase redonda tipo aforismo.
+- Párrafos de cierre que resumen; equilibrar cada afirmación con su "aunque".
+- Palabras comodín de los modelos recientes ("silencioso/silenciosamente", "discreto", "matiz", "capa", "fiable/dependable"). Ver `references/patrones-es.md` §16.
+- Si la reescritura sale del analizador con hallazgos nuevos que no estaban en el original, son tuyos: corrígelos.
+
 ## 4. Verificación
 1. Guarda la versión nueva y compara: `python <skill>/scripts/analizar.py original.txt --comparar nuevo.txt`.
-2. Criterios mínimos (modo `medio` o más): índice < 25, cero hallazgos de peso 3, CV de oraciones ≥ 0.45, conectores iniciales < 12%, tríadas ≤ 2 por 1000 palabras. Si no se cumplen, vuelve a la capa que corresponda. No persigas el 0: un texto humano también tiene algún "sin embargo".
+2. Criterios mínimos (modo `medio` o más): índice < 25, cero hallazgos de peso 3, CV de oraciones ≥ 0.45, conectores iniciales < 12%, tríadas ≤ 2 por 1000 palabras, párrafos con cierre interpretativo ≤ 25%, ninguna zona caliente con puntaje > 15. Si no se cumplen, vuelve a la capa que corresponda. No persigas el 0: un texto humano también tiene algún "sin embargo".
 3. Relee entero como lector humano:
    - ¿Dice lo mismo que el original? ¿Se perdió algún dato, cita o matiz?
    - ¿Caíste en un patrón nuevo? (todas las oraciones cortas, preguntas retóricas en cada párrafo, "Y" al inicio de muchas oraciones, coloquialismos forzados). Eso también delata.
@@ -100,7 +112,7 @@ Trabaja en este orden. Cada capa supone que la anterior está hecha.
 4. Revisa que la longitud esté en ±15% del original salvo que el usuario pida otra cosa (los trabajos suelen tener un mínimo de palabras).
 
 ## 5. Entrega
-1. El texto final completo, listo para copiar (o el archivo, en el mismo formato que el original si es posible; para `.docx` usa la skill de Word si está disponible).
+1. El texto final completo, listo para copiar. Si el original era un archivo, entrégalo en el mismo formato: para `.docx`, usa la skill de Word si está disponible y cambia solo el texto de los párrafos, conservando estilos, títulos, tablas, notas al pie y la bibliografía; si no se puede, entrega el texto y avisa qué hay que pegar dónde.
 2. Un resumen breve: índice antes → después y las 4 o 5 transformaciones principales.
 3. Los marcadores `[COMPLETAR: ...]` y `[FUENTE]` que quedaron, en lista, explicando qué poner en cada uno. Insiste en que rellenarlos con contenido propio es lo que más humaniza y lo que más protege al autor.
 4. Si es un trabajo para un curso: 3 o 4 ideas del texto que el autor debería poder explicar con sus palabras si se lo preguntan, y una recomendación de guardar borradores o el historial de versiones.
